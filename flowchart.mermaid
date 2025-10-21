@@ -1,0 +1,19 @@
+---
+config:
+  theme: neutral
+  layout: dagre
+---
+flowchart TD
+ subgraph s2["Baseline Condition"]
+        F["Wage Offers"]
+  end
+ subgraph s1["Information Conditions"]
+        B["Information Acquisition"]
+        C["Posterior Belief"]
+        D["Wage Offers"]
+  end
+    A1["Worker Group
+        Test & Score Info"] --> A["Prior Belief"]
+    A --> F & B
+    B --> C
+    C --> D

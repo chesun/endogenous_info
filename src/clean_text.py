@@ -8,10 +8,16 @@ from nltk.corpus import wordnet as wn
 from nltk.tokenize import sent_tokenize, word_tokenize
 from spellchecker import SpellChecker
 import pandas as pd
+import contractions
 nltk.download('punkt_tab')
 nltk.download("stopwords")
 
 __all__ = ["clean_text"]
+
+
+def _expand_contractions(text: str) -> str:
+    """Expand contractions in input text"""
+    return contractions.fix(text)
 
 
 def _tokenize_text(text: str) -> list[list[str]]:
@@ -91,8 +97,8 @@ def clean_text(
         column: str,
         new_column: str,
         *,
-        n_freq: int,
-        n_rare: int,
+        n_freq: int = 5,
+        n_rare: int = 5,
         copy: bool = True
 ) -> pd.DataFrame:
     """ 
@@ -111,8 +117,10 @@ def clean_text(
     out = dataset.copy(deep=True) if copy else dataset
     # remove missing observations
     out["empty_string"] = out[column].fillna("").str.strip().eq("")
-    out = out[out["empty_string"] is False]
+    out = out[out["empty_string"] == False]
     out.drop("empty_string", axis=1, inplace=True)
+    # expand contractions
+    out[column] = out[column].apply(_expand_contractions)
     # tokenization
     out["tokens"] = out[column].apply(_tokenize_text)
     out["tokens_flat"] = out["tokens"].apply(_flatten)
